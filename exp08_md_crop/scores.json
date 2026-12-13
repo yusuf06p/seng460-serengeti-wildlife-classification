@@ -1,0 +1,61 @@
+{
+  "cfg": {
+    "exp_name": "exp08_md_crop",
+    "model_name": "convnext_small.fb_in22k_ft_in1k_384",
+    "img_h": 288,
+    "img_w": 384,
+    "n_folds": 5,
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.05,
+    "warmup_epochs": 1,
+    "label_smoothing": 0.1,
+    "drop_path_rate": 0.2,
+    "grad_clip": 1.0,
+    "seed": 42,
+    "tta": true,
+    "save_weights": false,
+    "crop_scale_min": 0.6,
+    "color_strength": 1.0,
+    "gray_p": 0.0,
+    "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops.csv"
+  },
+  "classes": [
+    "empty",
+    "gazellegrants",
+    "gazellethomsons",
+    "hartebeest",
+    "impala",
+    "wildebeest"
+  ],
+  "n_folds_done": 5,
+  "oof_macro_f1": 0.896330019542078,
+  "folds": [
+    {
+      "fold": 0,
+      "f1": 0.9055621507689752,
+      "best_epoch": 12
+    },
+    {
+      "fold": 1,
+      "f1": 0.8929191618699348,
+      "best_epoch": 10
+    },
+    {
+      "fold": 2,
+      "f1": 0.9012389747543524,
+      "best_epoch": 11
+    },
+    {
+      "fold": 3,
+      "f1": 0.8889954519674221,
+      "best_epoch": 9
+    },
+    {
+      "fold": 4,
+      "f1": 0.8928047807799664,
+      "best_epoch": 10
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "cfg": {
+    "exp_name": "exp12_vit_l_datacompxl_inat21_md",
+    "model_name": "vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21",
+    "img_h": 336,
+    "img_w": 448,
+    "n_folds": 5,
+    "epochs": 10,
+    "batch_size": 16,
+    "lr": 4e-05,
+    "weight_decay": 0.05,
+    "warmup_epochs": 1,
+    "label_smoothing": 0.1,
+    "drop_path_rate": 0.25,
+    "grad_clip": 1.0,
+    "seed": 42,
+    "tta": true,
+    "save_weights": true,
+    "grad_accum": 2,
+    "grad_checkpoint": "auto",
+    "head_warmup_epochs": 1,
+    "head_warmup_lr": 0.001,
+    "head_lr": 0.00015,
+    "llrd": 0.92,
+    "min_lr_ratio": 0.05,
+    "crop_scale_min": 0.6,
+    "color_strength": 1.0,
+    "gray_p": 0.0,
+    "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops_v2.csv",
+    "trim_banner_px": 14,
+    "p_crop_train": 0.8,
+    "dual_crop_w": 0.65,
+    "resume": true
+  },
+  "classes": [
+    "empty",
+    "gazellegrants",
+    "gazellethomsons",
+    "hartebeest",
+    "impala",
+    "wildebeest"
+  ],
+  "n_folds_done": 5,
+  "oof_macro_f1": 0.9139370566658457,
+  "oof_macro_f1_crop": 0.9120951860011314,
+  "oof_macro_f1_full": 0.9068060925267121,
+  "folds": [
+    {
+      "fold": 0,
+      "f1": 0.9113603278747496,
+      "f1_crop": 0.9113439544105068,
+      "f1_full": 0.9056680684638616,
+      "best_epoch": 9,
+      "cfg_sig": {
+        "model_name": "vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21",
+        "img_h": 336,
+        "img_w": 448,
+        "epochs": 10,
+        "lr": 4e-05,
+        "llrd": 0.92,
+        "dual_crop_w": 0.65,
+        "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops_v2.csv"
+      }
+    },
+    {
+      "fold": 1,
+      "f1": 0.9097726078436749,
+      "f1_crop": 0.9079784817257611,
+      "f1_full": 0.901388830758658,
+      "best_epoch": 5,
+      "cfg_sig": {
+        "model_name": "vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21",
+        "img_h": 336,
+        "img_w": 448,
+        "epochs": 10,
+        "lr": 4e-05,
+        "llrd": 0.92,
+        "dual_crop_w": 0.65,
+        "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops_v2.csv"
+      }
+    },
+    {
+      "fold": 2,
+      "f1": 0.9203173345095238,
+      "f1_crop": 0.9196628171565878,
+      "f1_full": 0.9187657588314725,
+      "best_epoch": 6,
+      "cfg_sig": {
+        "model_name": "vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21",
+        "img_h": 336,
+        "img_w": 448,
+        "epochs": 10,
+        "lr": 4e-05,
+        "llrd": 0.92,
+        "dual_crop_w": 0.65,
+        "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops_v2.csv"
+      }
+    },
+    {
+      "fold": 3,
+      "f1": 0.9189210089223718,
+      "f1_crop": 0.913908007458898,
+      "f1_full": 0.9031098780203205,
+      "best_epoch": 5,
+      "cfg_sig": {
+        "model_name": "vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21",
+        "img_h": 336,
+        "img_w": 448,
+        "epochs": 10,
+        "lr": 4e-05,
+        "llrd": 0.92,
+        "dual_crop_w": 0.65,
+        "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops_v2.csv"
+      }
+    },
+    {
+      "fold": 4,
+      "f1": 0.9089443882385769,
+      "f1_crop": 0.9072513028666748,
+      "f1_full": 0.9046359495300701,
+      "best_epoch": 10,
+      "cfg_sig": {
+        "model_name": "vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21",
+        "img_h": 336,
+        "img_w": 448,
+        "epochs": 10,
+        "lr": 4e-05,
+        "llrd": 0.92,
+        "dual_crop_w": 0.65,
+        "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops_v2.csv"
+      }
+    }
+  ]
+}

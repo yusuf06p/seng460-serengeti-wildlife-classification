@@ -1,0 +1,57 @@
+{
+  "cfg": {
+    "exp_name": "exp01_convnext_small",
+    "model_name": "convnext_small.fb_in22k_ft_in1k_384",
+    "img_h": 288,
+    "img_w": 384,
+    "n_folds": 5,
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.05,
+    "warmup_epochs": 1,
+    "label_smoothing": 0.1,
+    "drop_path_rate": 0.2,
+    "grad_clip": 1.0,
+    "seed": 42,
+    "tta": true,
+    "save_weights": false
+  },
+  "classes": [
+    "empty",
+    "gazellegrants",
+    "gazellethomsons",
+    "hartebeest",
+    "impala",
+    "wildebeest"
+  ],
+  "n_folds_done": 5,
+  "oof_macro_f1": 0.8945662647521857,
+  "folds": [
+    {
+      "fold": 0,
+      "f1": 0.8989270393088001,
+      "best_epoch": 9
+    },
+    {
+      "fold": 1,
+      "f1": 0.8886130948804111,
+      "best_epoch": 8
+    },
+    {
+      "fold": 2,
+      "f1": 0.9038260400651453,
+      "best_epoch": 7
+    },
+    {
+      "fold": 3,
+      "f1": 0.8944986437172154,
+      "best_epoch": 11
+    },
+    {
+      "fold": 4,
+      "f1": 0.8869707608549224,
+      "best_epoch": 9
+    }
+  ]
+}

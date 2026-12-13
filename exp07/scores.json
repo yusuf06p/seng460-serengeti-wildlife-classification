@@ -1,0 +1,62 @@
+{
+  "cfg": {
+    "exp_name": "exp07_convnext_b_clip",
+    "model_name": "convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384",
+    "img_h": 288,
+    "img_w": 384,
+    "n_folds": 5,
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 7e-05,
+    "weight_decay": 0.05,
+    "warmup_epochs": 1,
+    "label_smoothing": 0.1,
+    "drop_path_rate": 0.3,
+    "grad_clip": 1.0,
+    "seed": 42,
+    "tta": true,
+    "save_weights": false,
+    "crop_scale_min": 0.5,
+    "color_strength": 1.0,
+    "gray_p": 0.0,
+    "pseudo_csv": "",
+    "pseudo_thr": 0.9
+  },
+  "classes": [
+    "empty",
+    "gazellegrants",
+    "gazellethomsons",
+    "hartebeest",
+    "impala",
+    "wildebeest"
+  ],
+  "n_folds_done": 5,
+  "oof_macro_f1": 0.8850077639368202,
+  "folds": [
+    {
+      "fold": 0,
+      "f1": 0.8894401043404704,
+      "best_epoch": 11
+    },
+    {
+      "fold": 1,
+      "f1": 0.8762411412702659,
+      "best_epoch": 12
+    },
+    {
+      "fold": 2,
+      "f1": 0.8929477791864681,
+      "best_epoch": 11
+    },
+    {
+      "fold": 3,
+      "f1": 0.8811615291878709,
+      "best_epoch": 12
+    },
+    {
+      "fold": 4,
+      "f1": 0.8850530675831255,
+      "best_epoch": 12
+    }
+  ]
+}

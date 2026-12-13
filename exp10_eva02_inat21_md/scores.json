@@ -1,0 +1,84 @@
+{
+  "cfg": {
+    "exp_name": "exp10_eva02_inat21_md",
+    "model_name": "eva02_large_patch14_clip_336.merged2b_ft_inat21",
+    "img_h": 294,
+    "img_w": 392,
+    "n_folds": 5,
+    "epochs": 10,
+    "batch_size": 16,
+    "lr": 4e-05,
+    "weight_decay": 0.05,
+    "warmup_epochs": 1,
+    "label_smoothing": 0.1,
+    "drop_path_rate": 0.25,
+    "grad_clip": 1.0,
+    "seed": 42,
+    "tta": true,
+    "save_weights": false,
+    "grad_accum": 2,
+    "grad_checkpoint": "auto",
+    "head_warmup_epochs": 1,
+    "head_warmup_lr": 0.001,
+    "head_lr": 0.00015,
+    "llrd": 0.92,
+    "min_lr_ratio": 0.05,
+    "crop_scale_min": 0.6,
+    "color_strength": 1.0,
+    "gray_p": 0.0,
+    "crop_csv": "/content/drive/MyDrive/SENG460/megadetector/crops_v2.csv",
+    "trim_banner_px": 14,
+    "p_crop_train": 0.8,
+    "dual_crop_w": 0.75,
+    "resume": true
+  },
+  "classes": [
+    "empty",
+    "gazellegrants",
+    "gazellethomsons",
+    "hartebeest",
+    "impala",
+    "wildebeest"
+  ],
+  "n_folds_done": 5,
+  "oof_macro_f1": 0.9138859987020389,
+  "oof_macro_f1_crop": 0.9127906538823316,
+  "oof_macro_f1_full": 0.9051499308416271,
+  "folds": [
+    {
+      "fold": 0,
+      "f1": 0.9197198807317105,
+      "f1_crop": 0.9172768421979285,
+      "f1_full": 0.9096533796157954,
+      "best_epoch": 10
+    },
+    {
+      "fold": 1,
+      "f1": 0.9108123227601066,
+      "f1_crop": 0.910108964841188,
+      "f1_full": 0.8963666627776204,
+      "best_epoch": 6
+    },
+    {
+      "fold": 2,
+      "f1": 0.9199013946497536,
+      "f1_crop": 0.9199013946497536,
+      "f1_full": 0.9070095112582649,
+      "best_epoch": 7
+    },
+    {
+      "fold": 3,
+      "f1": 0.9123035903773852,
+      "f1_crop": 0.9106978675750431,
+      "f1_full": 0.9099400765378984,
+      "best_epoch": 7
+    },
+    {
+      "fold": 4,
+      "f1": 0.9063061213193823,
+      "f1_crop": 0.9055968422864634,
+      "f1_full": 0.9023763588589787,
+      "best_epoch": 9
+    }
+  ]
+}

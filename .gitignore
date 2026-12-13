@@ -1,0 +1,24 @@
+# Veri seti ve görseller
+seng-460/
+seng-460.zip
+train.csv
+sample_submission.csv
+
+# Büyük model ağırlıkları ve ara çıktılar
+*.pth
+*.pt
+*.ckpt
+*.npz
+*.csv
+!exp*/scores.json
+
+# Yedek ve geçici klasörler
+backups_14dec/
+scratch/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Gizli anahtarlar
+kaggle.json
+.env

@@ -1,0 +1,57 @@
+{
+  "cfg": {
+    "exp_name": "exp02_effv2s_384x512",
+    "model_name": "tf_efficientnetv2_s.in21k_ft_in1k",
+    "img_h": 384,
+    "img_w": 512,
+    "n_folds": 5,
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 0.0003,
+    "weight_decay": 0.05,
+    "warmup_epochs": 1,
+    "label_smoothing": 0.1,
+    "drop_path_rate": 0.2,
+    "grad_clip": 1.0,
+    "seed": 42,
+    "tta": true,
+    "save_weights": false
+  },
+  "classes": [
+    "empty",
+    "gazellegrants",
+    "gazellethomsons",
+    "hartebeest",
+    "impala",
+    "wildebeest"
+  ],
+  "n_folds_done": 5,
+  "oof_macro_f1": 0.8800136125094741,
+  "folds": [
+    {
+      "fold": 0,
+      "f1": 0.8846878186181341,
+      "best_epoch": 11
+    },
+    {
+      "fold": 1,
+      "f1": 0.8841146987591952,
+      "best_epoch": 10
+    },
+    {
+      "fold": 2,
+      "f1": 0.8839541618625543,
+      "best_epoch": 10
+    },
+    {
+      "fold": 3,
+      "f1": 0.8767507776629299,
+      "best_epoch": 10
+    },
+    {
+      "fold": 4,
+      "f1": 0.8704054348101499,
+      "best_epoch": 11
+    }
+  ]
+}
