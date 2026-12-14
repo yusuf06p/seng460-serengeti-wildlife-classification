@@ -1,0 +1,15 @@
+{
+  "id": "semihutkucanverdi/seng460-crop-more-giants",
+  "title": "seng460-crop-more-giants",
+  "code_file": "crop_more_giants.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": ["semihutkucanverdi/seng460-gdino-boxes"],
+  "competition_sources": ["seng-460"],
+  "kernel_sources": [],
+  "model_sources": []
+}
