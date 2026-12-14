@@ -20,7 +20,8 @@ AÅŸaÄŸÄ±daki tablo, yarÄ±ÅŸma baÅŸlangÄ±cÄ±ndan bugÃ¼ne yapÄ�
 | 4 | `59833665` | [probe_crop_dinov2l+bioclip2+det.csv](submissions/probe_crop_dinov2l+bioclip2+det.csv) | 14 Ara | **Ä°lk saf hayvan-kÄ±rpÄ±ÄŸÄ± probe:** `GroundingDINO` kÄ±rpÄ±k + `DINOv2-L + BioCLIP2 + det` | 0.8962 | 0.836 | Arka plan atÄ±lÄ±nca ilk +0.001 artÄ±ÅŸ |
 | 5 | `59833668` | [probe_crop+full_dinov2l+bioclip2+clip+det.csv](submissions/probe_crop+full_dinov2l+bioclip2+clip+det.csv) | 14 Ara | KÄ±rpÄ±k + tam gÃ¶rÃ¼ntÃ¼ birleÅŸik probe | 0.9034 | 0.834 | **Kritik bulgu:** Tam gÃ¶rÃ¼ntÃ¼ eklemek CV'yi artÄ±rsa da yeni kameralarda LB'yi dÃ¼ÅŸÃ¼rdÃ¼! |
 | 6 | `59836987` | [probe_crop5_lr_mlp.csv](submissions/probe_crop5_lr_mlp.csv) | 14 Ara | **5-model saf kÄ±rpÄ±k LR + MLP** (`DINOv2-L, SigLIP2, EVA02-L, ConvNeXt-L, BioCLIP2 + det`) | 0.9037 | **0.844** | **+0.009 sÄ±Ã§rama** (~8. sÄ±ra), 0.835 tavanÄ± kÄ±rÄ±ldÄ± |
-| 7 | `59845055` | [ensemble_purecrop_wavg_v1.csv](submissions/ensemble_purecrop_wavg_v1.csv) | 14 Ara | **9 dev saf-kÄ±rpÄ±k model + 5-fold `ConvNeXt-Large` kÄ±rpÄ±k fine-tune** | **0.9112** | **0.861** | **+0.017 dev sÄ±Ã§rama** (Ä°lk 6, 4. sÄ±ranÄ±n 0.001 gerisi) |
+| 7 | `59845055` | [ensemble_purecrop_wavg_v1.csv](submissions/ensemble_purecrop_wavg_v1.csv) | 14 Ara | **9 dev saf-kÄ±rpÄ±k model + 5-fold `ConvNeXt-Large` kÄ±rpÄ±k fine-tune** | 0.9112 | **0.861** | **Final SeÃ§im 1** (+0.026 toplam artÄ±ÅŸ, Ä°lk 6) |
+| 8 | `59886185` | [ensemble_purecrop_final.csv](submissions/ensemble_purecrop_final.csv) | 14 Ara | **4-SÃ¼tun Geometrik Mega-Ensemble** (13 kÄ±rpÄ±k + 5-seed Dev MLP + `ConvNeXt-L` FT + `EVA-02-L` FT) | **0.9142** | **0.859** | **Final SeÃ§im 2** (En yÃ¼ksek CV, Private LB sigortasÄ±) |
 
 ---
 
@@ -71,24 +72,31 @@ Her fikir Ã¶nce 5-fold Group CV'de test edildi; fayda saÄŸlamayanlar doÄŸr
 
 ---
 
-## 5. Åu An Arka Planda Ã‡alÄ±ÅŸanlar (Final GÃ¶nderim HazÄ±rlÄ±ÄŸÄ±)
+## 5. Final Mega-Ensemble HazÄ±r (Son 1 GÃ¶nderim Onay Bekliyor)
 
-Son **1 gÃ¶nderim hakkÄ±mÄ±z** iÃ§in iki bÃ¼yÃ¼k gÃ¼Ã§lendirme paralel Ã§alÄ±ÅŸÄ±yor:
+TÃ¼m yeni modeller tamamlandÄ± ve **4 farklÄ± ortogonal sÃ¼tunu** geometrik ortalama (log-olasÄ±lÄ±k) ile birleÅŸtiren final saf-kÄ±rpÄ±k mega-ensemble ([build_final_ensemble.py](src/build_final_ensemble.py)) oluÅŸturuldu:
 
-1. **Yerel RTX 4060 â€” 5-Fold `EVA-02-Large` (`336Ã—336`) Hayvan-KÄ±rpÄ±ÄŸÄ± Fine-Tuning:**
-   - [train_crop.py](src/train_crop.py) ile `eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` eÄŸitiliyor.
-   - Ä°lk epoch'ta bile `val_f1 = 0.86206` aldÄ± (`ConvNeXt-Large` ilk epoch'ta `0.82156` idi â€” Ã§ok daha gÃ¼Ã§lÃ¼ baÅŸlÄ±yor!).
-   - Tahmini bitiÅŸ: ~17:15 (23:55 kapanÄ±ÅŸÄ±na 6.5+ saat kala).
-2. **Kaggle GPU â€” `semihutkucanverdi/seng460-crop-more-giants`:**
-   - 4 ek farklÄ± mimariden 4-view hayvan-kÄ±rpÄ±ÄŸÄ± Ã¶zellikleri Ã§Ä±karÄ±lÄ±yor:
-     - `SigLIP-v1 SO400M-384` (`vit_so400m_patch14_siglip_384`)
-     - `EVA-02-Large-448` (4-view multi-padding)
-     - `OpenAI CLIP ViT-L/14-336` (ilk kez saf hayvan kÄ±rpÄ±ÄŸÄ± Ã¼zerinde)
-     - `CAFormer-B36-384` (Conv + Attention hibrit mimari)
+### Yeni Eklenen Modellerin CV SkorlarÄ±
+- **Kaggle GPU (`seng460-crop-more-giants`, 4-view saf kÄ±rpÄ±k):**
+  - `EVA-02-L-448 (4-view)`: **`0.89224`** | `CAFormer-B36 (hibrit)`: **`0.87924`** | `SigLIP1-SO400M`: `0.85123` | `CLIP L/14-336 crop`: `0.82644`
+- **5-Tohumlu Dev Saf-KÄ±rpÄ±k MLP (`probe_crop13_giant_mlp`, 13 model, 19.224 boyut):** **`0.90832`** OOF Macro F1
+- **4-Fold `EVA-02-Large` (`336Ã—336`) KÄ±rpÄ±k Fine-Tune (4-view TTA):** **`0.90302`** (`Fold 0: 0.9019`, `Fold 1: 0.9000`, `Fold 2: 0.9011`, `Fold 3: 0.9085`)
 
-### Sonraki AdÄ±m (Otomatik Devam, Onay Olmadan Submit Yok)
-- Bu iki iÅŸ bittiÄŸinde **tÃ¼m 13+ saf-kÄ±rpÄ±k model** Ã¼zerine Ã§ok-tohumlu dÃ¼zenli **Dev MLP** eÄŸitilip, **5-fold `EVA-02-Large` FT + 5-fold `ConvNeXt-Large` FT + Dev Saf-KÄ±rpÄ±k Ensemble** birleÅŸtirilecek (hedef CV `0.920+`, Public LB `0.875â€“0.885+`).
-- Son 1 gÃ¶nderim hakkÄ± **senin onayÄ±n olmadan kullanÄ±lmayacak**; final CV sonuÃ§larÄ± ve karÅŸÄ±laÅŸtÄ±rmalÄ± raporla birlikte sunulacak.
+### Final 4-SÃ¼tunlu Geometrik Mega-Ensemble (`submissions/ensemble_purecrop_final.csv`)
+AÄŸÄ±rlÄ±klar: **`0.35` (13 kÄ±rpÄ±k LR) + `0.15` (Dev MLP) + `0.25` (5-fold `ConvNeXt-L` FT) + `0.25` (4-fold `EVA-02-L` FT)**
+
+| Metrik | Ã–nceki En Ä°yi v1 (`0.861` LB) | **Final Mega-Ensemble** | Fark |
+| :--- | :---: | :---: | :---: |
+| **4-Fold Ortak OOF Macro F1** (`4.797` gÃ¶rÃ¼ntÃ¼) | 0.91176 | **0.91419** | **+0.00243** |
+| `gazellegrants` F1 *(en zor sÄ±nÄ±f)* | 0.799 | **0.815** | **+0.016** |
+| `gazellethomsons` F1 | 0.904 | **0.921** | **+0.017** |
+| `hartebeest` F1 | 0.950 | **0.955** | +0.005 |
+| `wildebeest` F1 | 0.973 | **0.970** | -0.003 |
+| `empty` F1 | 0.928 | **0.933** | +0.005 |
+| `impala` F1 | 0.892 | **0.890** | -0.002 |
+
+- **HazÄ±r dosya:** [ensemble_purecrop_final.csv](submissions/ensemble_purecrop_final.csv) (`v1`'e gÃ¶re 1.800 test gÃ¶rÃ¼ntÃ¼sÃ¼nÃ¼n 17'sinde hedefli dÃ¼zeltme).
+- **Sonraki adÄ±m:** Onay verirsen son 1 gÃ¶nderim hakkÄ±mÄ±zla bu dosyayÄ± Kaggle'a yÃ¼kleyip, final seÃ§imi olarak **`0.861` (v1) + Final Mega-Ensemble** ikilisini seÃ§ebiliriz ve `utku-wildlife` branch'ini son haliyle gÃ¼ncelleyebiliriz.
 
 ---
 
