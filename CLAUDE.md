@@ -1,6 +1,6 @@
 # SENG460 – Kaggle yarışması (Serengeti kapan kamerası, 6 sınıf)
 
-Son güncelleme: 2026-12-14 (gece, ~02:32). **En iyi Public LB: 0.883** (`exp13/SUB_14DEC_NB12_4_HYBRID_eva10x_12full12_ens4.csv`, 1. sıra `0.884`'e sadece `0.001`!). **En iyi 5-Fold OOF: 0.9202** (Yabancı Kamera `0.9108`, LL `0.2932`). **Kalan hak: Son 3 submission** (~24 saat kaldı). Kullanıcıyla Türkçe konuşulur.
+Son güncelleme: 2026-12-14 (gece, ~02:32). **En iyi Public LB: 0.883** (`exp13/SUB_14DEC_NB12_4_HYBRID_eva10x_12full12_ens4.csv`, 1. sıra `0.884`'e sadece `0.001`!). **En iyi 5-Fold OOF: 0.9202** (Yabancı Kamera `0.9108`, LL `0.2932`). **Kalan hak: SON 1 submission** (14 Aralık akşamı; kapanış 23:55). Kullanıcıyla Türkçe konuşulur.
 
 > **Ayrıntılı durum, her notebook'ta ne yapıldığı/ne öğrenildiği, dosya haritası ve sıradaki adımlar: `PROJE_DURUMU.md`** – yeni oturumda önce onu oku.
 
@@ -38,12 +38,12 @@ Son güncelleme: 2026-12-14 (gece, ~02:32). **En iyi Public LB: 0.883** (`exp13/
 - `07_convnext_b_clip_colab.ipynb` – exp07 (CLIP ConvNeXt-Base), notebook 03 ile aynı kod, PRESET `exp07_clip_b` + timm model adı kontrolü. İkisi de `_generators/make_colab_nb03.py <base_train.py> <out> 03|07` ile üretilir.
 - `08_megadetector_crop_colab.ipynb` – exp08: MegaDetector v5a (ayrı virtualenv'de, sonuç Drive `SENG460/megadetector/md_v5a.json` + `crops.csv`, bir kez çalışır) → hayvan kutularının birleşimi + pay, 4:3, en fazla 3.3× zoom, kutu >%70 ise tam görsel → ConvNeXt-S. Sonda exp01 ile ağırlık/kapı (sadece kırpılanlarda birleştir) OOF tablosu; `submission.csv`, `submission_ens050.csv`, `submission_ens_best.csv`. Generator: `_generators/make_colab_nb08.py <train_colab_base.py> <out> [exp08_md_crop|exp09_md_crop_base]`.
 - `09_md_crop_base_colab.ipynb` – aynı notebook, PRESET `exp09_md_crop_base` (ConvNeXt-Base in22k, aynı kırpmalar, MD tekrar çalışmaz). Sonda dengeli ensemble `submission_ens_01_08_exp09_dengeli.csv` (0.5×exp01 + 0.25×exp08 + 0.25×exp09).
-- `10_eva02_inat21_md_colab.ipynb` – **exp10 (en iyi LB kaynağı):** `eva02_large_patch14_clip_336.merged2b_ft_inat21` (CLIP-2B → iNat21 ViT, `294×392` 3:4) + 2 aşamalı fine-tuning (1 ep LP head warmup + 9 ep LLRD `0.92`, `bs=16, grad_accum=2`) + akıllı MD kırpma (`crops_v2.csv`, çoklu kutu fallback, 4.0× zoom) + alt 14px kamera şeridi temizliği + Dual-View (lineer `0.75×crop + 0.25×full` TTA). Generator: `_generators/make_colab_nb10.py`.
+- `10_eva02_inat21_md_colab.ipynb` – **exp10:** `eva02_large_patch14_clip_336.merged2b_ft_inat21` (CLIP-2B → iNat21 ViT, `294×392` 3:4) + 2 aşamalı fine-tuning (1 ep LP head warmup + 9 ep LLRD `0.92`, `bs=16, grad_accum=2`) + akıllı MD kırpma (`crops_v2.csv`, çoklu kutu fallback, 4.0× zoom) + alt 14px kamera şeridi temizliği + Dual-View (lineer `0.75×crop + 0.25×full` TTA). Generator: `_generators/make_colab_nb10.py`.
 - `11_convnext_l_inat21_colab.ipynb` – **exp11 & exp12:** `convnext_large_mlp.laion2b_ft_augreg_inat21` (`exp11`, `336×448`) ve `vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21` (`exp12`, `336×448`). `NormMlpClassifierHead` `get_classifier()` koruması (`head.pre_logits.fc` LP'de donuk), `_debug` + Fold 0 izolasyonu, sıkı `cfg_sig` + satır sayısı `resume` kontrolü, arka plan `Popen` eğitimi + ayrılabilir canlı log izleyici, kısmi fold `inner join` ensemble tablosu (`Geo(0.65, 0.35)` Dual-View) ve CSV sonrası güvenli fp16 `.pth` kaydı içerir. Generator: `_generators/make_colab_nb11.py`.
 - `03_convnext_pl_colab.ipynb` – **PRESET'li** notebook (ilk hücrede seç): `exp03_pl` (exp01 + pseudo-label p≥0.9), `exp04_pl_strongaug` (+ crop 0.25–1, renk ×1.6, %15 gri), `exp05_base_pl` (ConvNeXt-Base + PL), `exp06_pl2` (exp03 tahminleriyle 2. tur PL). Ayarlar `CFG_JSON` ortam değişkeniyle train.py'ye geçer. Pseudo kaynağı: Drive'daki `<pseudo_src>/test_probs.csv`. Sonda exp01 ile ensemble (`submission_ensemble_exp01.csv`).
 - `benchmark_cell.py` – GPU hız ölçüm hücresi.
 - `_generators/` – notebook'ları üreten Python script'leri (train.py kaynağı `make_kaggle_nb01.py` içinde; Colab script'leri onu patch'liyor). Yeni deney = generator kopyala + CFG patch'le.
-- Fold bölümü tüm deneylerde aynı: `StratifiedKFold(5, shuffle=True, random_state=42)` → OOF'lar karşılaştırılabilir/ensemble edilebilir.
+- Fold bölümü exp01–exp12'de aynı: `StratifiedKFold(5, shuffle=True, random_state=42)` (exp13: kamera-kümeli `StratifiedGroupKFold`, seed 2026) → OOF'lar karşılaştırılabilir/ensemble edilebilir.
 
 ## Deneyler
 | exp | model | çözünürlük | lr | OOF macro F1 | fold F1'leri | Public LB |
@@ -55,10 +55,10 @@ Son güncelleme: 2026-12-14 (gece, ~02:32). **En iyi Public LB: 0.883** (`exp13/
 | exp07 | convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384 (CLIP), PL yok | 288×384 | 7e-5 | 0.8850 (L4'te; best ep 11–12 → az eğitilmiş) | .889/.876/.893/.881/.885 | 0.818 (büyük ihtimalle exp07 tek) |
 | exp08 | convnext_small + **MegaDetector kırpma** (hayvana yakınlaştırma; train %39, test %38 kırpıldı) | 288×384 (kırpılıp büyütülmüş) | 1e-4 | **0.8963** (A100, epoch 15 s) | .906/.893/.901/.889/.893 | 0.829 (tek başına exp01'den kötü!) |
 | ens | exp01+exp08 eşit (`submission_ens050.csv`) | – | – | **0.9010** (5/5 fold'da exp01'den iyi, bootstrap %99.4) | .907/.903/.905/.900/.891 | 0.847 |
-| ens | exp01+exp03+exp07+exp08 eşit | – | – | 0.9024 (ens050'yi 3/5 fold'da geçiyor; ens050'den 26 test görselinde farklı) | | **0.854 (EN İYİ)** |
+| ens | exp01+exp03+exp07+exp08 eşit | – | – | 0.9024 (ens050'yi 3/5 fold'da geçiyor; ens050'den 26 test görselinde farklı) | | 0.854 |
 | exp09 | convnext_base.fb_in22k_ft_in1k_384 + MD kırpma | 288×384 | 1e-4 | atlandı (5. ImageNet ConvNeXt yerine exp10 önceliklendirildi) | | |
 | **exp10** | **eva02_large_patch14_clip_336.merged2b_ft_inat21** + LP-FT/LLRD + MD Dual-View | 294×392 (native ölçek) | 4e-5 (head 1.5e-4) | **0.9139** (`crop:0.9128`, `full:0.9051`) | .920/.911/.920/.912/.906 | **0.881 (tek model!)** |
-| **ens** | **%75 log(exp10) + %25 log(ens4)** (`submission_ens_geom75_exp10_ens4.csv`) | – | – | **0.9164** (5/5 fold vs 0.854 & exp10) | .921/.913/.921/.918/.908 | **0.882 (EN İYİ LB)** |
+| **ens** | **%75 log(exp10) + %25 log(ens4)** (`submission_ens_geom75_exp10_ens4.csv`) | – | – | **0.9164** (5/5 fold vs 0.854 & exp10) | .921/.913/.921/.918/.908 | 0.882 |
 | ens | %60 exp10 + %40 ens4 (`submission_ens_w60_exp10_ens4.csv`) | – | – | 0.9164 | | 0.881 |
 | exp11 | convnext_large_mlp.laion2b_ft_augreg_inat21 + LP-FT/LLRD (`llrd=0.75`) + MD Dual-View (`Geo0.65`) | 336×448 (büyütülmüş) | 5e-5 (head 1.5e-4) | 0.9058 (`crop:0.9026`, `full:0.8983`) | .912/.904/.906/.907/.900 | **0.809** (büyütme OOD düşüşü!) |
 | ens | %85 `Geo(0.60×exp10, 0.40×exp11)` + %15 `ens4` (`exp11/submission_ens_10_new_ens4_15.csv`) | – | – | 0.9186 (5/5 vs exp10, 4/5 vs g75; g75'ten 26 fark) | | 0.871 |
@@ -72,7 +72,7 @@ Son güncelleme: 2026-12-14 (gece, ~02:32). **En iyi Public LB: 0.883** (`exp13/
 | **ens** | **`SUB_14DEC_NB12_4_HYBRID_eva10x_12full12_ens4.csv`** (`0.70*EVA10x + 0.12*exp12_full + 0.18*ens4`, Final Seçim 1) | – | – | **0.9202** (Yabancı **0.9108**, LL **0.2932**, 5/5 fold) | | **0.883 (EN İYİ LB!)** |
 
 Ortak (exp01–08): 12 epoch, bs 32, AdamW wd 0.05, 1 epoch warmup + cosine, label smoothing 0.1, drop_path 0.2, grad clip 1.0, hflip TTA. `exp10` ile 2 aşamalı fine-tuning'e (1 ep donuk head LP `1e-3` + 9 ep LLRD `0.92`, `bs=16, grad_accum=2`), alt 14px kamera şeridi temizliğine ve Dual-View (`crops_v2.csv`, %56.6 kırpma) mimarisine geçildi.
-LB'de 1. sıra **0.884** (biz **0.882** ile hemen ensesindeyiz). Şu anki en güvenli final dosyası: `exp10_eva02_inat21_md/submission_ens_geom75_exp10_ens4.csv` (LB **0.882**).
+LB'de 1. sıra **0.884** (biz **0.883**). Final seçimleri en alttaki "Sonraki adımlar" bölümünde.
 
 ## Bulgular
 1. **CV–LB farkı ~0.055–0.07** (exp01: 0.895 → 0.839; exp02: 0.880 → 0.811). Ama **sıralama tutarlı**: CV'de daha iyi olan LB'de de daha iyi → CV karar vermek için kullanılabilir, mutlak değeri iyimser.
@@ -108,7 +108,7 @@ LB'de 1. sıra **0.884** (biz **0.882** ile hemen ensesindeyiz). Şu anki en gü
     - Proje boyunca **native `~288×384` ölçeğindeki** tüm modeller (`exp01 @ 288×384 → 0.839`, `exp03 → 0.838`, `exp10 @ 294×392 → 0.881`) LB'de tutarlı kalırken, **büyütülmüş (upsampled)** tüm modeller (`exp02 @ 384×512 → 0.811`, `exp08` %100 büyütülmüş kırpma `→ 0.829`, `exp11 @ 336×448 → 0.809`, `exp12 @ 336×448` karışımı `→ 0.858`) LB'de sert düştü!
     - OOF ikiye bölündüğünde `exp12`'nin `0.9139` genel skorunun yanıltıcı bir ortalama olduğu görüldü: **`has_crop=1` (3396 kırpılmış hayvan görseli; `4.0×` zoom üstüne `336×448`'e `4.67×` bicubic büyütme)** diliminde **`exp10` (`294×392`) 6 sınıfın 6'sında da hem `exp11`'i hem `exp12`'yi geçti (`0.9112` vs `0.8947` ve `0.8965`)!** `exp12` genel OOF'u yalnızca `has_crop=0` (`0.8851 vs 0.8782`, çoğunlukla `empty`) dilimiyle eşitledi; fakat testteki 24 farkın `%67`'si (`16/24`) `has_crop=1` hayvanlar olduğu için `exp10`'u aşağı çekti. `StratifiedKFold` aynı kameraları train/val arasında paylaştırdığı için bicubic büyütmenin kamera/JPEG izlerini OOF'ta cezalandırmıyor.
 
-## Sonraki adımlar — Son Gün (Kalan Son 3 Submission, 1.'liğe 0.001 Kaldı!)
+## Sonraki adımlar — Son Gün (Kalan SON 1 Submission, 1.'liğe 0.001 Kaldı!)
 1. **Tek Hedef (`exp14` — A100'de sadece ~38 dk):** `12_eva02_camgkf_soup_colab.ipynb` içinde hazır bekleyen **2. preset (`PRESET = 'exp14_vitl_native294_camgkf'`)** çalıştırılacak: **`vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21` @ native `294×392`** + Kamera-Kümeli `StratifiedGroupKFold(5)` + Top-2 Checkpoint Soup. Sadece `%12 exp12_full` bile `0.882 → 0.883` yaptı; büyütme hatasız native `294×392` `exp14` (`crop`+`full`) ile **`exp10 + exp13 + exp14 + ens4` (15-model Native iNat21 + CNN Süper Ensemble)** `0.884+` 1.'liği hedefleyecek.
 2. **Mevcut Final 2 Kutucuk (İşaretli & Güvende):**
    - ✅ **1. Seçim:** `exp13/SUB_14DEC_NB12_4_HYBRID_eva10x_12full12_ens4.csv` (**Public LB `0.883`**, OOF `0.9202`, Yabancı Kamera `0.9108`, LL `0.2932`).

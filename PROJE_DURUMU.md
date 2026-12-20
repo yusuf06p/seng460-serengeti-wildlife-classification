@@ -17,7 +17,7 @@ Kullanıcıyla **Türkçe** konuşulur.
 | En iyi dosya | `exp13/SUB_14DEC_NB12_4_HYBRID_eva10x_12full12_ens4.csv` (Final Seçim 2: `exp13/SUB_14DEC_NB12_3_CONS_eva10x_g75style.csv`, LB **0.882**, OOF `0.9195`) |
 | En yüksek 5-Fold OOF | **0.9202** (Yabancı Kamera **0.9108**, LogLoss **0.2932**) — aynı `0.883` lider dosyası! |
 | Rakipler | LB'nin en üstü 0.884 (**1. sıraya sadece 0.001 kaldı!**) |
-| Kalan Hak | **Son 3 submission kaldı** (12-14 02:30'da sıfırlandı; yarışma bitimine ~24 saat var) |
+| Kalan Hak | **Son 1 submission kaldı** (14 Aralık akşamı; kapanış 23:55) |
 | Ortam | Colab Pro A100-SXM4 (40GB/80GB, bf16). Yerel PC: RTX 2060 12GB (CPU analizleri yerelde yapılıyor) |
 
 **LB'nin gelişimi:** 0.839 (exp01) → 0.847 (exp01+exp08) → 0.854 (01+03+07+08) → **0.881** (exp10 tek) → **0.882** (geom75) → *[336×448 denemeleri: 0.871 / 0.809 / 0.858]* → **0.883** (`exp13` Kamera-Kümeli `GroupKFold` + Checkpoint Soup hibrit, OOF **0.9202**!).
@@ -38,7 +38,7 @@ Kullanıcıyla **Türkçe** konuşulur.
 | **ens** | yerelde üretildi | **exp01 + exp03 + exp07 + exp08 eşit** | 0.9024 | **0.854** |
 | exp09 | `09_md_crop_base_colab.ipynb` | ConvNeXt-Base in22k, kırpılmış görsellerle | – | atlandı (5. ImageNet ConvNeXt yerine exp10'a geçildi) |
 | **exp10** | `10_eva02_inat21_md_colab.ipynb` | **EVA-02 Large (CLIP-2B → iNat21 ViT, 294×392) + LP-FT/LLRD + 14px şerit kırpma + MD Dual-View** | **0.9139** | **0.881** |
-| **ens** | yerelde üretildi (`submission_ens_geom75_exp10_ens4.csv`) | **%75 log(exp10) + %25 log(ens4)** (5/5 fold) | **0.9164** | **0.882 (EN İYİ LB)** |
+| **ens** | yerelde üretildi (`submission_ens_geom75_exp10_ens4.csv`) | **%75 log(exp10) + %25 log(ens4)** (5/5 fold) | **0.9164** | 0.882 |
 | ens | yerelde üretildi (`submission_ens_w60_exp10_ens4.csv`) | %60 exp10 + %40 ens4 | 0.9164 | 0.881 |
 | exp11 | `11_convnext_l_inat21_colab.ipynb` | ConvNeXt-Large-MLP (LAION-2B → iNat21 CNN, **336×448** büyütülmüş) + LP-FT/LLRD + MD Dual-View (`Geo0.65`) | 0.9058 | **0.809** (büyütme OOD düşüşü!) |
 | ens | notebook 11 (`exp11/submission_ens_10_new_ens4_15.csv`) | %85 `Geo(0.60×exp10, 0.40×exp11)` + %15 `ens4` (5/5 fold vs exp10) | 0.9186 | 0.871 |
@@ -54,7 +54,7 @@ Kullanıcıyla **Türkçe** konuşulur.
 (exp04, exp05 ve exp06 sadece notebook 03'te preset olarak var, hiç çalıştırılmadı.)
 
 Bütün deneylerde ortak ayarlar:
-- `StratifiedKFold(5, shuffle=True, random_state=42)`. **Fold bölümü her deneyde aynı**, bu yüzden OOF'lar doğrudan karşılaştırılabilir ve ensemble edilebilir.
+- `StratifiedKFold(5, shuffle=True, random_state=42)`. **Fold bölümü exp01–exp12'de aynı** (exp13 farklı: kamera-kümeli `StratifiedGroupKFold(5, seed=2026)`), bu yüzden exp01–exp12 için OOF'lar doğrudan karşılaştırılabilir ve ensemble edilebilir.
 - 12 epoch, batch size 32, AdamW (weight decay 0.05).
 - 1 epoch warmup + cosine schedule.
 - Label smoothing 0.1, drop_path 0.2 (Base modellerde 0.3), grad clip 1.0.
@@ -115,7 +115,7 @@ Bütün deneylerde ortak ayarlar:
   - LB: exp08 tek başına **0.829** (exp01'in altında), exp01+exp08 **0.847**.
 - **Ders:** kırpma modelinin değeri tek başına gücünde değil, exp01'in hatalarını tamamlamasında.
 
-### Yerelde üretilen 4'lü ensemble: 0.854 (en iyi)
+### Yerelde üretilen 4'lü ensemble: 0.854 (o dönemin en iyisi)
 - exp01 + exp03 + exp07 + exp08 `test_probs.csv` dosyalarının eşit ağırlıklı ortalamasının argmax'ı. OOF 0.9024.
 - 0.847'lik dosyadan yalnızca **26 test görselinde** farklı, ama LB +0.007 arttı.
 - **Ders:** tek başına zayıf modeller (exp07 LB 0.818, exp03) kırpma görüşüyle birlikte çeşitlilik katıyor. 26 görsel küçük bir örnek, bir kısmı şans olabilir. Ama yön açık: **farklı görüşler + çok sayıda model**.
@@ -152,7 +152,7 @@ Bütün deneylerde ortak ayarlar:
   - **Test sınıf dengesi:** Eski modellerde düşük kalan `impala` `275 → 286`'ya, fazla tahmin edilen `gazellegrants` `313 → 305`'e dengelendi; `0.854`'ten `93` test görselinde ayrıştı.
   - **Public LB Sonuçları:**
     - `exp10` tek başına (`submission_exp10_eva02_inat21_md_single.csv`): **`0.881`** (+0.027 tek model sıçraması!).
-    - `geom75` (`0.75×log(exp10) + 0.25×log(ens4)`, OOF `0.9164`, **5/5 fold** vs `0.854` & `exp10`): **`0.882` (EN İYİ LB, 1. sıraya 0.002 kaldı)**.
+    - `geom75` (`0.75×log(exp10) + 0.25×log(ens4)`, OOF `0.9164`, **5/5 fold** vs `0.854` & `exp10`): **`0.882`** (o günün en iyisi; sonra exp13 ensemble'ı `0.883` ile geçti).
     - `w60` (`0.60×exp10 + 0.40×ens4`, OOF `0.9164`, 4/5 fold): `0.881`.
 - **Çıkarılan Dersler (Sunum İçin Ana Bulgular):**
   1. **CV–LB OOD makası dramatik biçimde daraldı:** Eski modellerde `-0.055` olan fark `exp10`'da **`-0.033`**'e indi (`0.9139 → 0.881`). Biyolojik tür ön-eğitimi + native `294×392` çözünürlük + LP-FT/LLRD + alt kamera bandı temizliği, testteki yabancı kameralara gerçek genelleme sağladı.
@@ -218,7 +218,7 @@ Bütün deneylerde ortak ayarlar:
 7. **Alan-özel ön-eğitim + OOD-güvenli fine-tuning (LP-FT + LLRD) + alt şerit temizliği + native çözünürlük (`294×392`):** ImageNet modelleriyle `-0.055` olan CV–LB makasını **`-0.033`'e** indirdi (`exp10` OOF `0.9139` → LB `0.881`).
 8. **Tek görüş vs Dual-View:** Sadece kırpma (`exp08`) tek başına LB'de düşerken, aynı modelde kırpma + tam görsel birleştirmek (`exp10` Dual-View) hem OOF'ta (`0.9051` full / `0.9128` crop → `0.9139` dual) hem tekil LB'de (`0.881`) açık ara kazandı.
 9. **Yapay çözünürlük büyütme (Upsampling `336×448` / `384×512`) tuzağı:** Kaynak görseller `384×288` iken (özellikle `4.0×` kırpma sonrası ~`96×72` piksellik hayvan kutusunu `448×336`'ya `4.67×` bicubic büyütmek) `has_crop=1` diliminde 6 sınıfın 6'sında da OOF'u düşürdü (`exp10: 0.9112` vs `exp11: 0.8947`, `exp12: 0.8965`) ve yabancı test kameralarında (`exp02 → 0.811`, `exp11 → 0.809`, `exp12 geo50 → 0.858`) sert Public LB kaybı yarattı.
-10. **Public LB alt-küme / varyans gerçeği (Matematiksel kanıt):** `0.882`'den yalnızca 24 satırda (%1.33) ayrışan `exp12 geo50`'nin `-0.024` (`0.858`) düşmesi (1800 dengeli görselde teorik maksimum düşüş `0.0135`), Public LB'nin 1800 test görselinin küçük ve/veya sınıf/kamera dengesiz bir kesiti olduğunu, dolayısıyla final değerlendirmede (Private LB, %70–85 çoğunluk) **en yüksek Public LB (`0.882`) ile en yüksek 5-fold CV ensemble'ını (`0.9195`) birlikte seçerek (2 final submission hedge) risk dağıtmanın zorunlu olduğunu** kanıtladı.
+10. **Public LB alt-küme / varyans gerçeği (Matematiksel kanıt):** `0.882`'den yalnızca 24 satırda (%1.33) ayrışan `exp12 geo50`'nin `-0.024` (`0.858`) düşmesi (1800 dengeli görselde teorik maksimum düşüş `0.0135`), Public LB'nin 1800 test görselinin küçük ve/veya sınıf/kamera dengesiz bir kesiti olduğunu, dolayısıyla final değerlendirmede (Private LB, %70–85 çoğunluk) 2 final seçimiyle risk dağıtmak gerektiğini gösterdi (güncel seçimler: §6).
 
 ---
 
@@ -229,9 +229,10 @@ Bütün deneylerde ortak ayarlar:
   - `exp03/`: `submission (2).csv` (exp03 tek, LB 0.838) ve `submission_ensemble_exp01.csv`.
   - `exp07/`: `submission (3).csv` (exp07 tek, LB 0.818) ve `submission_ensemble_exp01.csv`.
   - `exp08_md_crop/`: `submission.csv` (0.829), `submission_ens050.csv` (0.847), `submission_ens_best.csv` (yüklenmedi), `submission_ens_01_03_07_08.csv` (0.854), `folds/`.
-  - `exp10_eva02_inat21_md/`: `oof_probs{,_crop,_full}.csv`, `test_probs{,_crop,_full}.csv`, `scores.json`, `folds/`, `submission_exp10_eva02_inat21_md_single.csv` (**0.881**), `submission_ens_w60_exp10_ens4.csv` (0.881), **`submission_ens_geom75_exp10_ens4.csv` (0.882 – EN İYİ PUBLIC LB)**.
+  - `exp10_eva02_inat21_md/`: `oof_probs{,_crop,_full}.csv`, `test_probs{,_crop,_full}.csv`, `scores.json`, `folds/`, `submission_exp10_eva02_inat21_md_single.csv` (**0.881**), `submission_ens_w60_exp10_ens4.csv` (0.881), **`submission_ens_geom75_exp10_ens4.csv` (0.882)**.
   - `exp11/`: `oof_probs{,_crop,_full}.csv`, `test_probs{,_crop,_full}.csv`, `scores.json`, `folds/`, `submission_exp11_convnext_l_inat21_md_single.csv` (LB **0.809**), `submission_ens_10_new_ens4_15.csv` (OOF 0.9186, LB **0.871**), `submission_ens_10_new_geo{50,60,70}.csv`. *(Drive'da ayrıca 5 fold `*_fp16.pth` ağırlıkları mevcut, fold başı 379 MB).*
-  - `exp12/`: `oof_probs{,_crop,_full}.csv`, `test_probs{,_crop,_full}.csv`, `scores.json`, `folds/`, `submission_exp12_vit_l_datacompxl_inat21_md_single.csv` (OOF 0.9139, yüklenmedi), `submission_ens_10_new_geo50.csv` (OOF 0.9194, LB **0.858**), **`submission_ens_10_new_ens4_15.csv` (OOF 0.9195, LL 0.2959 – EN İYİ 5-FOLD CV)**, `submission_ens_triad_inat21.csv` (OOF 0.9189). *(Drive'da ayrıca 5 fold `*_fp16.pth` ağırlıkları mevcut, fold başı 579 MB).*
+  - `exp12/`: `oof_probs{,_crop,_full}.csv`, `test_probs{,_crop,_full}.csv`, `scores.json`, `folds/`, `submission_exp12_vit_l_datacompxl_inat21_md_single.csv` (OOF 0.9139, yüklenmedi), `submission_ens_10_new_geo50.csv` (OOF 0.9194, LB **0.858**), **`submission_ens_10_new_ens4_15.csv` (OOF 0.9195, LL 0.2959)**, `submission_ens_triad_inat21.csv` (OOF 0.9189). *(Drive'da ayrıca 5 fold `*_fp16.pth` ağırlıkları mevcut, fold başı 579 MB).*
+  - `exp13/`: `scores.json`, **`SUB_14DEC_NB12_4_HYBRID_eva10x_12full12_ens4.csv` (OOF 0.9202, LB 0.883 – EN İYİ)**, `SUB_14DEC_NB12_3_CONS_eva10x_g75style.csv` (OOF 0.9195, LB 0.882), `SUB_14DEC_NB12_2_PURE_eva10x.csv` (OOF 0.9175, LB 0.880).
 - Kökteki `submission.csv` = exp01 (0.839).
 - `notebooks/` + `notebooks/_generators/`: notebook'lar elle düzenlenmiyor, generator'larla üretiliyor:
   - `make_colab_nb03.py <train_colab_base.py> <out> 03|07`
@@ -258,31 +259,14 @@ Yerel RTX 2060 ölçülmedi (T4 benzeri bekleniyor). Yerelde torch kurulu değil
 
 ---
 
-## 6. Son Gün Stratejisi: Kalan Son 3 Submission ve Final 2 Seçim (Public vs Private LB Sigortası)
+## 6. Son Gün: Güncel Durum ve Sıradaki Adım
 
-### 6.1. Mevcut Tablonun Özeti (Neredeyiz?)
-- **Public LB En İyi:** **`0.882`** — `exp10_eva02_inat21_md/submission_ens_geom75_exp10_ens4.csv` (OOF `0.9164`; 1. sıra `0.884`).
-- **5-Fold CV En İyi:** **`0.9195` (LogLoss `0.2959`)** — `exp12/submission_ens_10_new_ens4_15.csv` (`exp10 + exp12` saf `geo50` OOF `0.9194`, 5/5 fold, ama küçük Public LB diliminde `0.858`).
-- **Kalan Hak:** Yarışma bitimine kadar **son 3 submission** kaldı.
+- **En iyi:** LB **0.883**, OOF **0.9202** (1. sıra 0.884). **Kalan hak: 1** (14 Aralık akşamı; kapanış 23:55).
+- **Final Seçim 1:** `exp13/SUB_14DEC_NB12_4_HYBRID_eva10x_12full12_ens4.csv` (LB 0.883).
+- **Final Seçim 2:** `exp13/SUB_14DEC_NB12_3_CONS_eva10x_g75style.csv` (LB 0.882, `exp12` içermez).
+- **Sıradaki deney:** `exp14_vitl_native294_camgkf` (notebook 12, 2. preset): ViT-L DataComp-XL iNat21 @ native 294×392 + kamera-kümeli fold + soup, A100'de ~38 dk. Ardından `exp10 + exp13 + exp14 + ens4` ensemble'ı.
 
-### 6.2. Yarın İlk Yapılacak Analiz ve Kalan Son 3 Hak İçin 3 Seçenek
-1. **Yerel Kamera-Kümeli Doğrulama (`Camera-Group OOF`, 0 Eğitim Maliyeti):**
-   - `StratifiedKFold` aynı kameradan gelen kareleri hem train hem val'e koyduğu için `336×448` büyütme hatasını gizledi. Yerelde 6000 train görselinin `32×24` sahne parmak izi kümeleri üzerinde mevcut 7 modelin (`exp01, 03, 07, 08, 10, 11, 12`) **"yabancı kamera dilimi" (train'de yakın komşusu olmayan `sim < 0.90` görseller)** performansı ölçülecek.
-2. **Seçenek A — Görüş-Kapılı (Gated) Hibrit Ensemble (Sıfır Eğitim):**
-   - OOF otopsisinde kanıtlandığı üzere `exp12` (`336×448`) kırpılmayan tam görsellerde (`has_crop=0`, `0.8851 > 0.8782`, özellikle `empty` ve genel sahne) güçlüyken, kırpılıp `4.67×` büyütülen hayvanlarda (`has_crop=1`) `exp10`'un gerisinde kalıyor (`0.8965 < 0.9112`).
-   - `has_crop=1` görsellerde `exp10` (`+ ens4`) baskın tutulup `exp12`'nin yalnızca **büyütülmemiş tam görsel (`test_probs_full.csv`)** veya `has_crop=0` katkısını alan kapılı birleşim yerelde test edilebilir.
-3. **Seçenek B — Native Çözünürlükte (`288×384` veya `294×392`) Hızlı A100 Eğitimi (~25–45 dk):**
-   - Büyütme (`336×448`) darboğazını tamamen ortadan kaldırmak için A100 üzerinde:
-     - `convnext_large_mlp.laion2b_ft_augreg_inat21 @ 288×384` (**native çözünürlük**, A100'de sadece **~25–28 dk!**) **VEYA**
-     - `vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21 @ 294×392` (`exp10` ile birebir aynı native ölçek, A100'de **~38–42 dk!**) **VEYA**
-     - `eva02_large_patch14_clip_336.merged2b_ft_inat21 @ 294×392` (Kamera-gruplu `GroupKFold` / farklı seed ile OOD genellemesi maksimize edilmiş 2. EVA-02).
-
-### 6.3. Kaggle Final 2 Dosya Seçimi Kuralı (Shake-Up Koruması — ÇOK ÖNEMLİ)
-Kaggle yarışma bitiminde nihai sıralama (Private LB) için **2 final submission** seçilmesine izin verir:
-1. **Final Seçim 1 (Public LB Şampiyonu):** Public LB'de en yüksek skoru alan dosya (şu an **`0.882`** — `exp10_eva02_inat21_md/submission_ens_geom75_exp10_ens4.csv`, veya kalan 3 hakta `0.882`'yi geçen yeni dosya).
-2. **Final Seçim 2 (Private LB / Tam-CV Sigortası):** Public LB'nin küçük/gürültülü bir alt küme olduğu matematiksel olarak kanıtlandığı için, ikinci seçim `0.882`'nin neredeyse kopyası olan başka bir tek-model dosyası değil; **hem yabancı-kamera OOF kontrolünden geçen hem de çoklu `iNat21` omurgası içeren en sağlam CV ensemble'ı** (ör. yarınki native-çözünürlük `exp10 + native_inat21 + ens4` veya kapılı `exp10 + exp12_full + ens4` / `0.9195` adayı) olmalıdır. Böylece Private LB'deki %70–85'lik ana test setinde olası bir sıralama değişimine (shake-up) karşı çift yönlü koruma sağlanır.
-
-- **Yarışma sonrası sunum & rapor:** Bu doküman başlangıçtan finale tüm hipotezleri, elenen yöntemleri, kırılma noktalarını (`0.839 → 0.847 → 0.854 → 0.881 → 0.882`) ve `exp11/12` CV–LB adli analizini doğrudan sınıf sunumuna aktarılacak bilimsel doğrulukta tutar.
+- **Yarışma sonrası sunum & rapor:** Bu doküman başlangıçtan finale tüm hipotezleri, elenen yöntemleri, kırılma noktalarını (`0.839 → 0.847 → 0.854 → 0.881 → 0.882 → 0.883`) ve `exp11/12` CV–LB adli analizini doğrudan sınıf sunumuna aktarılacak bilimsel doğrulukta tutar.
 
 ## 7. Çalışma kuralları (kullanıcı tercihleri)
 - Türkçe iletişim. Notebook'lar "Run all" ile hazır çalışmalı ve çıktılar Drive'a, her fold sonunda kaydedilmeli.

@@ -9,7 +9,9 @@ sample_submission.csv
 *.pt
 *.ckpt
 *.npz
+*.npy
 *.csv
+.DS_Store
 !exp*/scores.json
 
 # Yedek ve geçici klasörler
